@@ -4,3 +4,4 @@ Files:
 - index.html: Main page for adding todos.
 - style.css: Basic styling for the website.
 - script.js: JavaScript to handle todo functionality.
+Added delete button functionality in index.html to allow deleting todo items.
