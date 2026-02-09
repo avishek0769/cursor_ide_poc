@@ -1,0 +1,6 @@
+Project: Todo Website
+Tech Stack: HTML, CSS, JavaScript
+Files:
+- index.html: Main page for adding todos.
+- style.css: Basic styling for the website.
+- script.js: JavaScript to handle todo functionality.
