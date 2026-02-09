@@ -8,3 +8,4 @@ document.getElementById('addBtn').addEventListener('click', function() {
         input.value = '';
     }
 });
+function deleteTodo(index) { todos.splice(index, 1); renderTodos(); }
