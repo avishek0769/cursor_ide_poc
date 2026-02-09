@@ -1,0 +1,41 @@
+services:
+  vector-db:
+    image: "qdrant/qdrant"
+    ports:
+      - "6333:6333"
+    volumes:
+      - "qdrant-vlm:/qdrant/storage"
+
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    networks:
+      - ollama-net
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    volumes:
+      - open-webui:/app/backend/data
+    depends_on:
+      - ollama
+    networks:
+      - ollama-net
+
+volumes:
+  qdrant-vlm:
+    external: true
+  ollama:
+    external: true
+  open-webui:
+    external: true
+  
+networks:
+  ollama-net:
+    external: true

@@ -1,8 +1,0 @@
-Project: Todo Website
-Tech Stack: HTML, CSS, JavaScript
-Files:
-- index.html: Main page for adding todos.
-- style.css: Basic styling for the website.
-- script.js: JavaScript to handle todo functionality.
-Added delete button functionality in index.html to allow deleting todo items.
-Updated JavaScript functionality by consolidating all code into script.js and fixing the delete button functionality.

@@ -1,7 +1,0 @@
-Project: Incomplete Todo Website
-Purpose: A simple web application to manage tasks
-Tech Stack: HTML, CSS, JavaScript
-Folder Structure:
-- index.html: Main HTML file
-- style.css: Styling for the website
-- script.js: JavaScript for functionality
