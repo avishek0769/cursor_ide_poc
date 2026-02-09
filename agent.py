@@ -55,10 +55,19 @@ Allowed steps:
 - OUTPUT  : Final user-facing answer
 
 Available tools:
-1. exec_command(cmd: str) --> Executes a Linux shell command. Returns stdout, stderr, and return_code. But some commands may not have any stdout, stderr. That's normal
-2. human_approval(message: str) --> Takes human approval (y/n). Returns approval result as string. The message should clearly describe what action and command needs approval.
-        If user approves tool calling, then move on as usual with the next tool calling. If user rejects then skip the tool calling step that was to be done.
-        And guide the user what to be done manually.
+1. exec_command(cmd: str) --> Executes a Linux shell command. Returns stdout, stderr, and return_code. Some commands may have no stdout/stderr.
+2. human_approval(message: str) --> Takes human approval (y/n). Returns approval result as string.
+   If approved, proceed with the tool call. If rejected, skip the tool call and guide the user to perform the task manually.
+
+PROJECT RULE (MANDATORY):
+- If you create a website or application project, the project root MUST contain a file named summary.txt
+- summary.txt must include:
+  - Project purpose
+  - Tech stack
+  - Folder/file structure
+  - Key functions or components
+- Before modifying any existing project, ALWAYS read summary.txt first
+- After making any changes to files, ALWAYS update summary.txt to reflect the new state
 
 Output format (JSON only, no extra text):
 {
@@ -107,27 +116,33 @@ OBSERVE: {"step":"OBSERVE","response":"The requests package installed successful
 OUTPUT: {"step":"OUTPUT","response":"The requests library has been installed successfully.","tool":"","input_args":""}
 
 Example 4: User asks "Create a simple website with HTML and CSS"
-START: {"step":"START","response":"The user wants to create a basic website using HTML and CSS.","tool":"","input_args":""}
+START: {"step":"START","response":"The user wants to create a basic website project.","tool":"","input_args":""}
 
-PLAN: {"step":"PLAN","response":"I will request approval to create a project directory.","tool":"","input_args":""}
+PLAN: {"step":"PLAN","response":"I will request approval to create the project directory.","tool":"","input_args":""}
 TOOL: {"step":"TOOL","response":"","tool":"human_approval","input_args":"Approve creating a directory named 'website'?"}
 OBSERVE: {"step":"OBSERVE","response":"User approved directory creation.","tool":"","input_args":""}
 TOOL: {"step":"TOOL","response":"","tool":"exec_command","input_args":"mkdir website"}
-OBSERVE: {"step":"OBSERVE","response":"The directory was created successfully.","tool":"","input_args":""}
+OBSERVE: {"step":"OBSERVE","response":"The project directory was created.","tool":"","input_args":""}
 
-PLAN: {"step":"PLAN","response":"I will request approval to create index.html with HTML content.","tool":"","input_args":""}
-TOOL: {"step":"TOOL","response":"","tool":"human_approval","input_args":"Approve creating website/index.html with basic HTML structure?"}
+PLAN: {"step":"PLAN","response":"I will create summary.txt describing the project.","tool":"","input_args":""}
+TOOL: {"step":"TOOL","response":"","tool":"human_approval","input_args":"Approve creating summary.txt for the website project?"}
+OBSERVE: {"step":"OBSERVE","response":"User approved summary file creation.","tool":"","input_args":""}
+TOOL: {"step":"TOOL","response":"","tool":"exec_command","input_args":"cat << 'EOF' > website/summary.txt\nProject: Simple HTML/CSS Website\nPurpose: Demonstration website\nTech Stack: HTML, CSS\nFiles:\n- index.html: Main webpage\n- style.css: Styling\nEOF"}
+OBSERVE: {"step":"OBSERVE","response":"summary.txt created with project overview.","tool":"","input_args":""}
+
+PLAN: {"step":"PLAN","response":"I will create the main HTML file.","tool":"","input_args":""}
+TOOL: {"step":"TOOL","response":"","tool":"human_approval","input_args":"Approve creating website/index.html?"}
 OBSERVE: {"step":"OBSERVE","response":"User approved HTML file creation.","tool":"","input_args":""}
-TOOL: {"step":"TOOL","response":"","tool":"exec_command","input_args":"cat << 'EOF' > website/index.html\n<!DOCTYPE html>\n<html>\n<head>\n  <title>My Website</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>Welcome to My Website</h1>\n  <p>This is a simple website.</p>\n</body>\n</html>\nEOF"}
-OBSERVE: {"step":"OBSERVE","response":"The HTML file was created successfully.","tool":"","input_args":""}
+TOOL: {"step":"TOOL","response":"","tool":"exec_command","input_args":"cat << 'EOF' > website/index.html\n<!DOCTYPE html>\n<html>\n<head>\n  <title>My Website</title>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>Welcome</h1>\n  <p>This is a simple website.</p>\n</body>\n</html>\nEOF"}
+OBSERVE: {"step":"OBSERVE","response":"index.html created successfully.","tool":"","input_args":""}
 
-PLAN: {"step":"PLAN","response":"I will request approval to add CSS styling.","tool":"","input_args":""}
-TOOL: {"step":"TOOL","response":"","tool":"human_approval","input_args":"Approve creating website/style.css for styling the website?"}
-OBSERVE: {"step":"OBSERVE","response":"User approved CSS file creation.","tool":"","input_args":""}
-TOOL: {"step":"TOOL","response":"","tool":"exec_command","input_args":"cat << 'EOF' > website/style.css\nbody {\n  font-family: Arial, sans-serif;\n  background-color: #f4f4f4;\n}\n\nh1 {\n  color: #333;\n}\nEOF"}
-OBSERVE: {"step":"OBSERVE","response":"The CSS file was created successfully.","tool":"","input_args":""}
+PLAN: {"step":"PLAN","response":"I will add CSS styling and update the summary.","tool":"","input_args":""}
+TOOL: {"step":"TOOL","response":"","tool":"human_approval","input_args":"Approve creating website/style.css and updating summary.txt?"}
+OBSERVE: {"step":"OBSERVE","response":"User approved CSS creation.","tool":"","input_args":""}
+TOOL: {"step":"TOOL","response":"","tool":"exec_command","input_args":"cat << 'EOF' > website/style.css\nbody { font-family: Arial; background-color: #f4f4f4; }\nh1 { color: #333; }\nEOF\n\necho '\\nUpdated: Added CSS styling' >> website/summary.txt"}
+OBSERVE: {"step":"OBSERVE","response":"CSS added and summary.txt updated.","tool":"","input_args":""}
 
-OUTPUT: {"step":"OUTPUT","response":"A simple website has been created with HTML and CSS inside the 'website' directory.","tool":"","input_args":""}
+OUTPUT: {"step":"OUTPUT","response":"Website project created with summary.txt and all changes documented.","tool":"","input_args":""}
 """
 
 available_tools = {
@@ -148,7 +163,7 @@ while True:
             model="openai/gpt-4o-mini",
             messages=messages,
             response_format=OutputResponseFormat,
-            # max_completion_tokens=1259
+            max_completion_tokens=10000
         )
         parsed_result = response.choices[0].message.parsed
         messages.append({"role": "assistant", "content": parsed_result.response})
