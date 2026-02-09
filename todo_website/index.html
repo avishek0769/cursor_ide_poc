@@ -20,7 +20,7 @@
             newTodo.innerText = input.value;
             const deleteButton = document.createElement('button');
             deleteButton.innerText = 'Delete';
-            deleteButton.onclick = () => deleteTodo(todoList.children.length);
+            deleteButton.onclick = () => deleteTodo(todoList.children.length - 1);
             newTodo.appendChild(deleteButton);
             document.getElementById('todoList').appendChild(newTodo);
             input.value = '';
