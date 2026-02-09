@@ -9,22 +9,6 @@
     <input type="text" id="todoInput" placeholder="Add a new todo">
     <button onclick="addTodo()">Add Todo</button>
     <ul id="todoList"></ul>
-    <script>
-        function deleteTodo(index) {
-            const todoList = document.getElementById('todoList');
-            todoList.removeChild(todoList.children[index]);
-        }
-        function addTodo() {
-            const input = document.getElementById('todoInput');
-            const newTodo = document.createElement('li');
-            newTodo.innerText = input.value;
-            const deleteButton = document.createElement('button');
-            deleteButton.innerText = 'Delete';
-            deleteButton.onclick = () => deleteTodo(todoList.children.length - 1);
-            newTodo.appendChild(deleteButton);
-            document.getElementById('todoList').appendChild(newTodo);
-            input.value = '';
-        }
-    </script>
 </body>
 </html>
+    <script src="script.js" defer></script>
